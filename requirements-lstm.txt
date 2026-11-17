@@ -1,0 +1,3 @@
+# Optional: LSTM model (offline only, CPU build)
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0

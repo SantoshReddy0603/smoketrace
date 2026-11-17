@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (rebuilt by the pipeline)
+data/
+*.duckdb
+*.duckdb.wal
+
+# Secrets
+.env
+
+# Web
+node_modules/
+web/dist/
+.vercel/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

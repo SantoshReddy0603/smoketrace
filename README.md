@@ -55,6 +55,14 @@ python -m pipeline.run fetch --years 2024  # one stage, one season
 
 Stages: `fetch`, `build`, `analyse`, `model`, `export`.
 
+Record the live 2026 feeds (CPCB hourly, FIRMS daily) on a schedule; see [`collectors/README.md`](collectors/README.md):
+
+```bash
+python -m collectors.cpcb_hourly
+python -m collectors.firms_daily
+python -m collectors.status
+```
+
 ## Data sources
 
 | Dataset | Provider | Licence |

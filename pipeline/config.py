@@ -97,6 +97,21 @@ GISTAR_FDR_ALPHA = 0.05
 # ---------------------------------------------------------------------------
 OPENAQ_LOCATION_ID = 8118  # New Delhi
 
+# FIRMS near-real-time 7-day files for South Asia (no key). The Suomi NPP
+# 7-day file has been empty since 2026, so it is left out.
+FIRMS_ACTIVE_FIRE = "https://firms.modaps.eosdis.nasa.gov/data/active_fire"
+FIRMS_LIVE_7D_URLS: dict[str, str] = {
+    "noaa20": f"{FIRMS_ACTIVE_FIRE}/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_Asia_7d.csv",
+    "noaa21": f"{FIRMS_ACTIVE_FIRE}/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_Asia_7d.csv",
+    "modis": f"{FIRMS_ACTIVE_FIRE}/modis-c6.1/csv/MODIS_C6_1_South_Asia_7d.csv",
+}
+
+# CPCB real-time station readings published on data.gov.in. One record per
+# station and pollutant; last_update is local time (IST).
+CPCB_RESOURCE_URL = "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69"
+CPCB_COLLECTED_DIR = COLLECTED_DIR / "cpcb"
+FIRMS_COLLECTED_DIR = COLLECTED_DIR / "firms"
+
 FIRMS_MAP_KEY = os.getenv("FIRMS_MAP_KEY", "")
 DATA_GOV_IN_KEY = os.getenv("DATA_GOV_IN_KEY", "")
 OPENAQ_API_KEY = os.getenv("OPENAQ_API_KEY", "")

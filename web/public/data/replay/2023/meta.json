@@ -1,0 +1,1 @@
+{"season":2023,"t0":"2023-10-01T00:00Z","hours":1464,"fires":31378,"trajectories_hit":1991,"wind":{"lat0":27.0,"lon0":72.0,"step":0.5,"nlat":13,"nlon":13,"scale":0.25},"grid":{"lat0":27.0,"lon0":72.0,"step":0.1,"ncol":60},"delhi":[77.209,28.6139],"hit_radius_km":50}

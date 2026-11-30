@@ -3,21 +3,25 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv-api/
 venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Data (rebuilt by the pipeline)
-data/
+# Raw and processed data (rebuilt by the pipeline); web/public/data and api/data are committed
+/data/
 *.duckdb
 *.duckdb.wal
 
 # Secrets
 .env
+.env.local
+.env.*.local
 
 # Web
-node_modules/
+node_modules
 web/dist/
+*.tsbuildinfo
 .vercel/
 
 # Editors and OS

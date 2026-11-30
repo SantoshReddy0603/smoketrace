@@ -1,0 +1,25 @@
+# Pings the API every 10 minutes so the Render free instance does not sleep during the demo.
+# Set the repository variable API_URL (Settings > Secrets and variables > Actions > Variables),
+# e.g. https://smoketrace-api.onrender.com. Without it the job does nothing.
+name: keep-warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "API_URL is not set, skipping"
+            exit 0
+          fi
+          curl -fsS --retry 3 --retry-delay 20 --max-time 60 "${API_URL%/}/health" > /dev/null
+          echo "API is awake"

@@ -1,0 +1,182 @@
+{
+  "xgb_met_24h": {
+    "features": [
+      "pm_now",
+      "pm_lag1",
+      "pm_lag2",
+      "pm_lag3",
+      "pm_lag6",
+      "pm_lag12",
+      "pm_lag24",
+      "pm_lag48",
+      "pm_mean24",
+      "pm_change24",
+      "u100",
+      "v100",
+      "ws10",
+      "blh",
+      "t2m",
+      "rh",
+      "blh_mean24",
+      "u100_fc24",
+      "v100_fc24",
+      "ws10_fc24",
+      "blh_fc24",
+      "t2m_fc24",
+      "rh_fc24",
+      "blh_min_fc24",
+      "hour_sin",
+      "hour_cos",
+      "doy"
+    ],
+    "params": {
+      "target_mode": "log_ratio",
+      "max_depth": 3,
+      "n_estimators": 200
+    },
+    "train_rows": 2894,
+    "train_seasons": [
+      2023,
+      2024
+    ]
+  },
+  "xgb_met_fire_24h": {
+    "features": [
+      "pm_now",
+      "pm_lag1",
+      "pm_lag2",
+      "pm_lag3",
+      "pm_lag6",
+      "pm_lag12",
+      "pm_lag24",
+      "pm_lag48",
+      "pm_mean24",
+      "pm_change24",
+      "u100",
+      "v100",
+      "ws10",
+      "blh",
+      "t2m",
+      "rh",
+      "blh_mean24",
+      "u100_fc24",
+      "v100_fc24",
+      "ws10_fc24",
+      "blh_fc24",
+      "t2m_fc24",
+      "rh_fc24",
+      "blh_min_fc24",
+      "hour_sin",
+      "hour_cos",
+      "doy",
+      "ufi_past24",
+      "ufi_past48",
+      "ufi_next24",
+      "frp_all_24",
+      "frp_ring50_24",
+      "frp_ring100_24",
+      "frp_ring200_24",
+      "frp_ring300_24"
+    ],
+    "params": {
+      "target_mode": "log_ratio",
+      "max_depth": 3,
+      "n_estimators": 400
+    },
+    "train_rows": 2894,
+    "train_seasons": [
+      2023,
+      2024
+    ]
+  },
+  "xgb_met_48h": {
+    "features": [
+      "pm_now",
+      "pm_lag1",
+      "pm_lag2",
+      "pm_lag3",
+      "pm_lag6",
+      "pm_lag12",
+      "pm_lag24",
+      "pm_lag48",
+      "pm_mean24",
+      "pm_change24",
+      "u100",
+      "v100",
+      "ws10",
+      "blh",
+      "t2m",
+      "rh",
+      "blh_mean24",
+      "u100_fc48",
+      "v100_fc48",
+      "ws10_fc48",
+      "blh_fc48",
+      "t2m_fc48",
+      "rh_fc48",
+      "blh_min_fc48",
+      "hour_sin",
+      "hour_cos",
+      "doy"
+    ],
+    "params": {
+      "target_mode": "log_ratio",
+      "max_depth": 3,
+      "n_estimators": 200
+    },
+    "train_rows": 2891,
+    "train_seasons": [
+      2023,
+      2024
+    ]
+  },
+  "xgb_met_fire_48h": {
+    "features": [
+      "pm_now",
+      "pm_lag1",
+      "pm_lag2",
+      "pm_lag3",
+      "pm_lag6",
+      "pm_lag12",
+      "pm_lag24",
+      "pm_lag48",
+      "pm_mean24",
+      "pm_change24",
+      "u100",
+      "v100",
+      "ws10",
+      "blh",
+      "t2m",
+      "rh",
+      "blh_mean24",
+      "u100_fc48",
+      "v100_fc48",
+      "ws10_fc48",
+      "blh_fc48",
+      "t2m_fc48",
+      "rh_fc48",
+      "blh_min_fc48",
+      "hour_sin",
+      "hour_cos",
+      "doy",
+      "ufi_past24",
+      "ufi_past48",
+      "ufi_next48",
+      "frp_all_24",
+      "frp_ring50_24",
+      "frp_ring100_24",
+      "frp_ring200_24",
+      "frp_ring300_24"
+    ],
+    "params": {
+      "target_mode": "log_ratio",
+      "max_depth": 3,
+      "n_estimators": 400
+    },
+    "train_rows": 2891,
+    "train_seasons": [
+      2023,
+      2024
+    ]
+  }
+}

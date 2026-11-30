@@ -44,6 +44,7 @@ def get_with_retries(
     params: dict | None = None,
     retries: int = RETRIES,
     backoff_s: float = BACKOFF_S,
+    headers: dict | None = None,
 ) -> httpx.Response:
     """GET `url`, retrying network errors, 429 and 5xx with a linear back-off.
 
@@ -51,7 +52,7 @@ def get_with_retries(
     """
     for attempt in range(1, retries + 1):
         try:
-            response = client.get(url, params=params)
+            response = client.get(url, params=params, headers=headers)
         except httpx.TransportError:
             if attempt == retries:
                 raise

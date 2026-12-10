@@ -9,6 +9,12 @@ CAMS reference: the CAMS PM2.5 analysis at Delhi averaged over the target
 window. It is an analysis, not an archived forecast, so it is an optimistic
 reference. CAMS reads low at Delhi, so it is also shown after a linear bias
 correction fitted on the training seasons.
+
+Category scores: observed and forecast window means are put into the CPCB AQI
+bands for 24 h PM2.5 (Good 0-30, Satisfactory 31-60, Moderate 61-90, Poor 91-120,
+Very Poor 121-250, Severe above 250 ug/m3) and compared in a confusion matrix.
+An alert is a forecast of Very Poor or worse (above 120); probability of
+detection (POD), false alarm ratio (FAR) and critical success index (CSI) score it.
 """
 
 from __future__ import annotations
@@ -20,6 +26,9 @@ from pipeline import config
 from pipeline.analysis import lag
 
 N_BOOT = 1000
+AQI_EDGES = (30, 60, 90, 120, 250)
+AQI_NAMES = ("Good", "Satisfactory", "Moderate", "Poor", "Very Poor", "Severe")
+ALERT_CLASS = 4  # Very Poor or worse
 
 
 def metrics(y: np.ndarray, p: np.ndarray) -> dict:
@@ -73,3 +82,29 @@ def score_table(test: pd.DataFrame, preds: dict[str, np.ndarray], h: int, smoky:
         g = skill_gain(y[sel], preds["xgb_met"][sel], preds["xgb_met_fire"][sel])
         gain.update({f"smoky_{k}": v for k, v in g.items()}, smoky_hours=int(sel.sum()))
     return pd.DataFrame(rows), gain
+
+
+def aqi_class(x: np.ndarray) -> np.ndarray:
+    """CPCB band index 0-5; a value on an upper edge stays in the lower band."""
+    return np.digitize(x, AQI_EDGES, right=True)
+
+
+def confusion(y: np.ndarray, p: np.ndarray) -> np.ndarray:
+    """Counts with observed band as rows and forecast band as columns."""
+    m = np.zeros((len(AQI_NAMES), len(AQI_NAMES)), dtype=int)
+    np.add.at(m, (aqi_class(y), aqi_class(p)), 1)
+    return m
+
+
+def category_scores(y: np.ndarray, p: np.ndarray) -> dict:
+    m = confusion(y, p)
+    obs, fc = aqi_class(y) >= ALERT_CLASS, aqi_class(p) >= ALERT_CLASS
+    hits, misses, false = int((obs & fc).sum()), int((obs & ~fc).sum()), int((~obs & fc).sum())
+    return {
+        "accuracy": round(float(np.trace(m) / m.sum()), 3),
+        "within_one": round(float(sum(m[i, j] for i in range(6) for j in range(6) if abs(i - j) <= 1) / m.sum()), 3),
+        "pod": round(hits / max(hits + misses, 1), 3),
+        "far": round(false / max(hits + false, 1), 3),
+        "csi": round(hits / max(hits + misses + false, 1), 3),
+        "n": int(m.sum()),
+    }

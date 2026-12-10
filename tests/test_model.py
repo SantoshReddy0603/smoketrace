@@ -93,3 +93,16 @@ def test_metrics_and_skill_gain():
 
 def test_train_and_test_seasons_do_not_overlap():
     assert config.TEST_YEAR not in config.TRAIN_YEARS and max(config.TRAIN_YEARS) < config.TEST_YEAR
+
+
+def test_aqi_bands_and_category_scores():
+    # band edges belong to the lower band: 30 is Good, 30.1 is Satisfactory, 251 is Severe
+    assert evaluate.aqi_class(np.array([0, 30, 30.1, 60, 90, 120, 121, 250, 251])).tolist() == [0, 0, 1, 1, 2, 3, 4, 4, 5]
+    y = np.array([20.0, 50, 200, 300, 150, 100])
+    p = np.array([25.0, 70, 210, 200, 100, 130])
+    m = evaluate.confusion(y, p)
+    assert m.sum() == 6 and np.trace(m) == 2
+    s = evaluate.category_scores(y, p)
+    assert s["accuracy"] == 0.333
+    # observed alerts: 200, 300, 150; forecast alerts: 210, 200, 130 -> 2 hits, 1 miss, 1 false alarm
+    assert (s["pod"], s["far"], s["csi"]) == (0.667, 0.333, 0.5)

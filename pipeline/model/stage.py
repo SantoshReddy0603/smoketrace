@@ -59,6 +59,7 @@ def run(years: tuple[int, ...]) -> dict:
         shap_report.plots(values, X, h)
     metrics = pd.concat(tables, ignore_index=True)
     metrics.to_csv(OUT / "metrics.csv", index=False)
+    categories = write_categories(test)
     shap_imp = pd.concat(shap_tables, ignore_index=True)
     shap_imp.to_csv(OUT / "shap_importance.csv", index=False)
     for g in gains:
@@ -68,7 +69,34 @@ def run(years: tuple[int, ...]) -> dict:
     summary = {
         "train_seasons": list(config.TRAIN_YEARS), "test_season": config.TEST_YEAR,
         "metrics": metrics.to_dict(orient="records"), "skill_gain": gains,
+        "categories": categories.to_dict(orient="records"),
         "shap_top": shap_imp.groupby("horizon_h").head(10).to_dict(orient="records"),
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     return summary
+
+
+def write_categories(test: pd.DataFrame) -> pd.DataFrame:
+    """AQI-band scores per model (categories.csv) and confusion matrices (confusion_<h>.csv)."""
+    rows = []
+    for h in features.HORIZONS:
+        cols = {"persistence": "persistence", "xgb_met": f"xgb_met_{h}", "xgb_met_fire": f"xgb_met_fire_{h}",
+                "lstm": f"lstm_{h}", "cams_raw": f"cams_raw_{h}", "cams_corrected": f"cams_corrected_{h}"}
+        cols = {k: v for k, v in cols.items() if v in test}
+        ok = test[[f"y_{h}", *cols.values()]].notna().all(axis=1).to_numpy()
+        y = test[f"y_{h}"].to_numpy()[ok]
+        for name, col in cols.items():
+            p = test[col].to_numpy()[ok]
+            rows.append({"model": name, "horizon_h": h, **evaluate.category_scores(y, p)})
+            if name == "xgb_met_fire":
+                m = pd.DataFrame(evaluate.confusion(y, p), index=evaluate.AQI_NAMES, columns=evaluate.AQI_NAMES)
+                m.rename_axis("observed").to_csv(OUT / f"confusion_{h}.csv")
+    table = pd.DataFrame(rows)
+    table.to_csv(OUT / "categories.csv", index=False)
+    return table
+
+
+if __name__ == "__main__":
+    # Rescore saved predictions without retraining:  python -m pipeline.model.stage
+    preds = pd.read_parquet(OUT / "predictions.parquet")
+    print(write_categories(preds[preds["season"] == config.TEST_YEAR].reset_index(drop=True)).to_string(index=False))

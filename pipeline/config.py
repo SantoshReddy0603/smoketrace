@@ -156,6 +156,13 @@ SEASON_MARGIN_DAYS = 3
 # days from the operational forecast, so one endpoint covers every season.
 OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive"
 OPEN_METEO_FORECAST = "https://api.open-meteo.com/v1/forecast"
+# Other Open-Meteo hosts that serve the same current forecast (checked equal for all
+# METEO_VARS, past and coming days); the live API falls back to them when the main
+# host rate-limits the shared outgoing address of a free cloud instance.
+OPEN_METEO_FORECAST_MIRRORS: tuple[str, ...] = (
+    "https://previous-runs-api.open-meteo.com/v1/forecast",
+    "https://historical-forecast-api.open-meteo.com/v1/forecast",
+)
 OPEN_METEO_AIR = "https://air-quality-api.open-meteo.com/v1/air-quality"
 METEO_VARS: tuple[str, ...] = (
     "wind_speed_10m",

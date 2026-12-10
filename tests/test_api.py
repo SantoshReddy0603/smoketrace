@@ -127,6 +127,54 @@ def test_cache_raises_when_there_was_never_a_value():
         cache.get("k", 10, lambda: (_ for _ in ()).throw(httpx.ConnectError("down")))
 
 
+def test_cache_does_not_refetch_a_failing_feed_before_retry():
+    clock = [0.0]
+    cache = TTLCache(clock=lambda: clock[0])
+    calls = []
+
+    def fetch():
+        calls.append(clock[0])
+        if len(calls) == 1:
+            raise httpx.ConnectError("429")
+        return 7
+
+    for t in (0, 10, RETRY_S - 1):
+        clock[0] = t
+        with pytest.raises(httpx.ConnectError):
+            cache.get("k", 10, fetch)
+    assert len(calls) == 1
+    assert cache.status()["k"]["age_s"] is None and "429" in cache.status()["k"]["last_error"]
+    clock[0] = RETRY_S + 1
+    assert cache.get("k", 10, fetch).value == 7
+    assert len(calls) == 2
+
+
+def test_met_falls_back_to_mirror_on_429(monkeypatch):
+    monkeypatch.setattr("collectors.common.time.sleep", lambda s: None)
+    monkeypatch.setattr(upstream, "FORECAST_URLS", [config.OPEN_METEO_FORECAST, *config.OPEN_METEO_FORECAST_MIRRORS])
+    hosts = []
+
+    def handler(request):
+        hosts.append(request.url.host)
+        if request.url.host == "api.open-meteo.com":
+            return httpx.Response(429, json={"error": True, "reason": "limit"})
+        lats = request.url.params["latitude"].split(",")
+        lons = request.url.params["longitude"].split(",")
+        times = [f"2026-12-10T{h:02d}:00" for h in range(3)]
+        hourly = {"time": times, **{v: [1.0] * 3 for v in config.METEO_VARS}}
+        return httpx.Response(200, json=[{"latitude": float(a), "longitude": float(o), "hourly": hourly}
+                                         for a, o in zip(lats, lons)])
+
+    client = http.make_client(httpx.MockTransport(handler))
+    df = upstream.met(client, NOW)
+    assert len(df) == 3 * len(upstream.study_points())
+    assert "previous-runs-api.open-meteo.com" in hosts
+    assert upstream.FORECAST_URLS[0] == config.OPEN_METEO_FORECAST_MIRRORS[0]
+    hosts.clear()
+    upstream.met(client, NOW)
+    assert "api.open-meteo.com" not in hosts
+
+
 # ---------------------------------------------------------------------------
 # Live fire filter
 # ---------------------------------------------------------------------------

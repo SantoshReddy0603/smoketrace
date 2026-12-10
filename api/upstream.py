@@ -90,11 +90,25 @@ def window(now: datetime) -> tuple:
     return today - timedelta(days=PAST_DAYS), today + timedelta(days=AHEAD_DAYS)
 
 
+FORECAST_URLS = [config.OPEN_METEO_FORECAST, *config.OPEN_METEO_FORECAST_MIRRORS]
+
+
 def met(client: httpx.Client, now: datetime) -> pd.DataFrame:
+    """Wind grid forecast; on a 429 the same request goes to the next Open-Meteo host,
+    and the host that answered is tried first next time."""
     start, end = window(now)
-    df = fetch_points(client, config.OPEN_METEO_FORECAST, study_points(), start, end, config.METEO_VARS,
-                      extra={"wind_speed_unit": "ms"})
-    return meteo.add_components(df)
+    for url in list(FORECAST_URLS):
+        try:
+            df = fetch_points(client, url, study_points(), start, end, config.METEO_VARS,
+                              extra={"wind_speed_unit": "ms"})
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code != 429 or url == FORECAST_URLS[-1]:
+                raise
+            continue
+        FORECAST_URLS.remove(url)
+        FORECAST_URLS.insert(0, url)
+        return meteo.add_components(df)
+    raise RuntimeError("unreachable")
 
 
 def cams(client: httpx.Client, now: datetime) -> pd.DataFrame:

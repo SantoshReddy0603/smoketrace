@@ -247,13 +247,13 @@ def test_health_lists_models_and_cache(api):
 
 
 def test_cors_allows_local_and_deployed_origins(service, monkeypatch):
-    monkeypatch.setenv("ALLOWED_ORIGINS", "https://smoketrace.vercel.app/, ")
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://smoketrace.onrender.com/, ")
     with TestClient(create_app(service, warm=False)) as client:
         def allowed(origin):
             r = client.get("/health", headers={"Origin": origin})
             return r.headers.get("access-control-allow-origin") == origin
 
-        assert allowed("https://smoketrace.vercel.app")
+        assert allowed("https://smoketrace.onrender.com")
         assert allowed("http://localhost:5173")
         assert not allowed("https://example.com")
 

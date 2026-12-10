@@ -171,41 +171,29 @@ If an upstream fails, the last good value is served and `/health` shows the erro
 
 ## Deployment
 
-The front end goes on Vercel and the API on Render's free tier. Both build from the `main` branch
-of the GitHub repository; nothing in the pipeline runs on either host, which is why
-`web/public/data/`, `api/data/` and `api/models/` are committed.
-
-### API on Render
+Both parts run on Render's free tier from the `main` branch, defined in `render.yaml`: the API as a
+Python web service and the front end as a static site. Nothing in the pipeline runs on Render, which
+is why `web/public/data/`, `api/data/` and `api/models/` are committed.
 
 1. Sign in at https://dashboard.render.com with GitHub.
 2. Click **New** > **Blueprint**, pick the `smoketrace` repository and click **Connect**. Render reads
-   `render.yaml`: a free Python web service named `smoketrace-api`, build command
-   `pip install -r requirements-api.txt`, start command
-   `uvicorn api.main:app --host 0.0.0.0 --port $PORT`, health check `/health`, Python 3.12.3.
-3. Render asks for the variables marked `sync: false`. Fill in:
+   `render.yaml` and lists two services:
+   - `smoketrace-api`: Python 3.12.3, build `pip install -r requirements-api.txt`, start
+     `uvicorn api.main:app --host 0.0.0.0 --port $PORT`, health check `/health`.
+   - `smoketrace`: static site with root `web`, build `npm ci && npm run build`, publish `dist`,
+     Node 24.14.0.
+3. Fill in the variables marked `sync: false`:
    - `OPENAQ_API_KEY`: the key from https://explore.openaq.org/register
    - `DATA_GOV_IN_KEY`: the data.gov.in key, or leave empty to use OpenAQ for stations
-   - `ALLOWED_ORIGINS`: leave empty for now; set it in step 6 of the Vercel part
-4. Click **Apply**. When the deploy is live, open `https://smoketrace-api.onrender.com/health`
-   (Render shows the exact URL at the top of the service page). It should return `"status": "ok"`.
+   - `ALLOWED_ORIGINS`: the static site URL, `https://smoketrace.onrender.com`
+   - `VITE_API_URL`: the API URL, `https://smoketrace-api.onrender.com` (no trailing slash)
+4. Click **Apply**. If Render gives either service a different URL (it adds a suffix when a name is
+   taken), correct `ALLOWED_ORIGINS` on the API and `VITE_API_URL` on the static site under
+   **Environment**, then redeploy the static site so the new API URL is built in.
+5. Put both URLs in the "Live demo" line at the top of this README.
 
-The server peaks at about 210 MB, well inside the 512 MB free instance. A free instance sleeps
-after 15 minutes without traffic and takes about a minute to wake.
-
-### Front end on Vercel
-
-1. Sign in at https://vercel.com with GitHub.
-2. Click **Add New** > **Project** and import the `smoketrace` repository.
-3. Set **Root Directory** to `web`. Vercel picks up `web/vercel.json`: framework Vite, install
-   `npm ci`, build `npm run build`, output `dist`, and a rewrite so every app route serves
-   `index.html` (files under `data/` and `assets/` are served as they are).
-4. Under **Environment Variables** add `VITE_API_URL` = the Render URL from above, for example
-   `https://smoketrace-api.onrender.com` (no trailing slash).
-5. Click **Deploy** and note the site URL, for example `https://smoketrace.vercel.app`.
-6. Back on Render, open `smoketrace-api` > **Environment**, set `ALLOWED_ORIGINS` to the Vercel URL
-   (several origins comma separated, no trailing slash) and click **Save Changes**; the service
-   redeploys.
-7. Put both URLs in the "Live demo" line at the top of this README.
+The API peaks at about 210 MB, well inside the 512 MB free instance. A free instance sleeps after
+15 minutes without traffic and takes about a minute to wake; Replay and Analysis do not need it.
 
 ### Keep-warm ping
 
@@ -217,7 +205,7 @@ variable the job exits straight away. Delete the variable after the demo to stop
 ### Smoke test after deploying
 
 - `https://<render-url>/health` returns `"status": "ok"` and lists the models.
-- The Vercel site opens Replay and Analysis with the API stopped (they read static files).
+- The static site opens Replay and Analysis with the API stopped (they read static files).
 - Live mode shows fires and stations, and the forecast card shows 24/48 h values.
 
 ## Screenshots

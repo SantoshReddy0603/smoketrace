@@ -1,5 +1,5 @@
-# Render blueprint for the SmokeTrace API (free web service, 512 MB).
-# Only requirements-api.txt is installed: no geopandas, rasterio, scikit-learn or torch.
+# Render blueprint for SmokeTrace: the API (free web service, 512 MB) and the web front end
+# (free static site). The API installs only requirements-api.txt: no geopandas, rasterio, scikit-learn or torch.
 services:
   - type: web
     name: smoketrace-api
@@ -19,4 +19,18 @@ services:
       - key: DATA_GOV_IN_KEY
         sync: false
       - key: ALLOWED_ORIGINS
+        sync: false
+
+  - type: web
+    name: smoketrace
+    runtime: static
+    branch: main
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: VITE_API_URL
         sync: false

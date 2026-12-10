@@ -4,7 +4,7 @@
 
 Every October and November, paddy-residue burning in Punjab and Haryana sends smoke towards Delhi. SmokeTrace combines satellite fire detections, wind fields and PM2.5 observations in one web GIS. It shows where fires burn, where the smoke travels and when it reaches the city, live and as a replay of the 2023-2025 seasons, and forecasts Delhi PM2.5 24-48 h ahead.
 
-> Live demo: _link added after deployment_ (web) · API: _link added after deployment_
+> Live demo: https://smoketrace.onrender.com · API: https://smoketrace-api-e8p1.onrender.com/health (free instance; the first request after a quiet spell takes about a minute)
 
 ## Research questions
 

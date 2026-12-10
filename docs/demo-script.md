@@ -74,7 +74,7 @@ Say: "Trained on 2023 and 2024, tested on 2025. At 24 hours the model with fire 
 Clicks: click **Methods**; scroll the "Pipeline" list, "GIS operations", "Data sources and licences" and finish on "Limitations".
 
 Say: "Pipeline, operations and licences are all listed here. The limits to be honest about: one ground station, perfect-weather inputs in the test scores, and CAMS underestimating the station by about 61 ug/m3."
-Close with the repo and site URLs: https://github.com/SantoshReddy0603/smoketrace and LIVE_URL_TBD.
+Close with the repo and site URLs: https://github.com/SantoshReddy0603/smoketrace and https://smoketrace.onrender.com.
 
 ## Backup
 

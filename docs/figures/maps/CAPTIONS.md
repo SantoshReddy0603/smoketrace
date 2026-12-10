@@ -18,7 +18,7 @@ All maps are drawn in EPSG:32643 (UTM 43N), so scale bars are true kilometres. F
 - ellipses: standard deviational ellipses and mean centres; shift from 2023 is 7.4 km SE (2024), 3.6 km S (2025), 15.1 km N (2026, season to date).
 - dbscan_peak_day: DBSCAN (eps 2 km, min 5) on 2024-11-18; 22 clusters hold 138 of 1,004 detections (86% noise).
 - trajectories_peak_day: 48 h forward trajectories from the 2024-11-18 clusters; 222 of 303 releases enter the 50 km Delhi buffer, median transit 22 h, daily UFI 1,757.
-- pm25_interpolation: 2025 season-mean PM2.5 from 45 CPCB/DPCC stations; IDW LOOCV RMSE 26.1 vs kriging 26.2 ug/m3 (peak-day surface not available, so the season mean is shown).
-- rings_stacked_area: daily fires by distance ring; within 300 km 141,611 (2023), 122,873 (2024), 121,824 (2025); within 100 km 342, 331, 300.
+- pm25_interpolation: 2025 season-mean PM2.5 from 45 CPCB/DPCC stations (OpenAQ v3 API); IDW LOOCV RMSE 26.1 vs exponential kriging 26.2 ug/m3 (peak-day surface not available, so the season mean is shown).
+- rings_stacked_area: daily fires by distance ring; within 300 km 18,208 (2023), 5,481 (2024), 2,349 (2025); within 100 km 342, 331, 300.
 - lag_chart: lag cross-correlation of UFI with Delhi PM2.5, peak r = 0.37 at 6 h (interval 0-7 h), 4,181 hourly pairs.
 - forecast_skill: 2025 test RMSE at 24 h: persistence 42.2, XGBoost met-only 41.3, met+fire 39.8, LSTM 45.0, CAMS raw 90.5, CAMS corrected 68.5; at 48 h: 52.0, 51.6, 50.2, 55.0, 92.3, 66.2 ug/m3.

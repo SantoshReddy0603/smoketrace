@@ -132,13 +132,13 @@ def graticule(ax, step_deg: float = 1.0) -> None:
     xt, xl, yt, yl = [], [], [], []
     for lon in np.arange(math.ceil(lon_bottom.min() / step_deg) * step_deg, lon_bottom.max(), step_deg):
         xt.append(float(np.interp(lon, lon_bottom, xs)))
-        xl.append(f"{lon:.0f}°E")
+        xl.append(f"{lon:g}°E")
         la = np.linspace(config.BBOX[1] - 2, config.BBOX[3] + 2, 50)
         gx, gy = _to_utm.transform(np.full_like(la, lon), la)
         ax.plot(gx, gy, color="#999999", lw=0.4, alpha=0.6, zorder=1)
     for lat in np.arange(math.ceil(lat_left.min() / step_deg) * step_deg, lat_left.max(), step_deg):
         yt.append(float(np.interp(lat, lat_left, ys)))
-        yl.append(f"{lat:.0f}°N")
+        yl.append(f"{lat:g}°N")
         lo = np.linspace(config.BBOX[0] - 2, config.BBOX[2] + 2, 50)
         gx, gy = _to_utm.transform(lo, np.full_like(lo, lat))
         ax.plot(gx, gy, color="#999999", lw=0.4, alpha=0.6, zorder=1)
@@ -658,7 +658,7 @@ def pm25_interpolation() -> Path:
     fig.legend(handles=handles, loc="lower center", ncol=4, fontsize=8, frameon=False, bbox_to_anchor=(0.5, 0.035))
     fig.suptitle("PM2.5 surface over Delhi-NCR, season mean 2025: IDW vs kriging", fontsize=12, fontweight="bold",
                  x=0.01, ha="left", y=0.98)
-    footer(fig, "OpenAQ archive of CPCB/DPCC stations (hourly, >=75% coverage); leave-one-out cross-validation over "
+    footer(fig, "OpenAQ v3 API, CPCB/DPCC stations (hourly, >=75% coverage); leave-one-out cross-validation over "
                 f"{int(cv.loc['idw', 'stations'])} stations; {SRC_BOUNDS}.")
     fig.subplots_adjust(top=0.84, bottom=0.14, left=0.05, right=0.95)
     return save(fig, "pm25_interpolation.png")
@@ -681,7 +681,7 @@ def rings_stacked_area() -> Path:
         ax.stackplot(d.index, *[d[c] for c, _, _ in cols], labels=[l for _, l, _ in cols], colors=[c for _, _, c in cols],
                      linewidth=0)
         ax.set_ylabel("Fires per day (VIIRS detections)", fontsize=8)
-        ax.set_title(f"{yr}: {int(d.sum().sum()):,} fires within 300 km; {int(d['ring_50'].sum() + d['ring_100'].sum()):,} within 100 km",
+        ax.set_title(f"{yr}: {int(d[[c for c, _, _ in cols]].sum().sum()):,} fires within 300 km; {int(d['ring_50'].sum() + d['ring_100'].sum()):,} within 100 km",
                      loc="left", fontsize=10)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
         ax.margins(x=0)
@@ -758,6 +758,35 @@ def forecast_skill() -> Path:
     return save(fig, "forecast_skill.png")
 
 
+def confusion_matrix() -> Path:
+    model_dir = config.PROCESSED_DIR / "model"
+    cat = pd.read_csv(model_dir / "categories.csv").set_index(["model", "horizon_h"])
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 5.6))
+    for ax, h in zip(axes, (24, 48)):
+        m = pd.read_csv(model_dir / f"confusion_{h}.csv", index_col=0)
+        share = m.div(m.sum(axis=1), axis=0).fillna(0).to_numpy()
+        ax.imshow(share, cmap="Blues", vmin=0, vmax=1)
+        for i in range(len(m)):
+            for j in range(len(m)):
+                ax.text(j, i, f"{m.iat[i, j]}\n{share[i, j]:.0%}", ha="center", va="center", fontsize=7.5,
+                        color="white" if share[i, j] > 0.55 else BLACK)
+        labels = [n.replace(" ", "\n").replace("Satisfactory", "Satis-\nfactory") for n in m.columns]
+        ax.set_xticks(range(len(m)), labels, fontsize=7.5)
+        ax.set_yticks(range(len(m)), labels, fontsize=7.5)
+        ax.set_xlabel("Forecast AQI band", fontsize=9)
+        ax.set_ylabel("Observed AQI band", fontsize=9)
+        s = cat.loc[("xgb_met_fire", h)]
+        p = cat.loc[("persistence", h)]
+        ax.set_title(f"{h} h ahead: accuracy {s['accuracy']:.1%} (persistence {p['accuracy']:.1%})\n"
+                     f"within one band {s['within_one']:.0%}", loc="left", fontsize=9.5)
+    fig.suptitle("XGBoost met + fire on the 2025 test season: CPCB AQI band confusion matrix",
+                 fontsize=12, fontweight="bold", x=0.01, ha="left")
+    chart_footer(fig, "OpenAQ station 8118 (New Delhi); counts of hourly issue times, row share in %; "
+                      "bands 0-30, 31-60, 61-90, 91-120, 121-250, >250 ug/m3 (CPCB, 24 h PM2.5).")
+    fig.tight_layout(rect=(0, 0.02, 1, 0.95))
+    return save(fig, "confusion_matrix.png")
+
+
 def all_figures() -> dict:
     figs = {"study_area": study_area, "cropland_filter_2024": cropland_filter_2024}
     for y in SEASONS:
@@ -769,7 +798,8 @@ def all_figures() -> dict:
         figs[f"choropleth_{y}"] = lambda y=y: choropleth(y)
     figs.update({"choropleth_change": choropleth_change, "ellipses": ellipses, "dbscan_peak_day": dbscan_peak_day,
                  "trajectories_peak_day": trajectories_peak_day, "pm25_interpolation": pm25_interpolation,
-                 "rings_stacked_area": rings_stacked_area, "lag_chart": lag_chart, "forecast_skill": forecast_skill})
+                 "rings_stacked_area": rings_stacked_area, "lag_chart": lag_chart, "forecast_skill": forecast_skill,
+                 "confusion_matrix": confusion_matrix})
     return figs
 
 

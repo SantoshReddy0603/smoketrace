@@ -47,7 +47,7 @@ boundary layer is low, where smoke that arrives is trapped near the ground at on
 
 CAMS check: UFI against CAMS PM2.5 at Delhi peaks only at 89 h and is slightly negative at lag 0.
 The station and CAMS agree only moderately hour by hour (r 0.52), and CAMS underestimates
-station PM2.5 by about 60 ug/m3 on average in these seasons. CAMS uses its own fire emissions
+station PM2.5 by about 61 ug/m3 on average in these seasons. CAMS uses its own fire emissions
 (GFAS) and transport, so it does not reproduce the station timing; we report this rather than
 tune it away.
 

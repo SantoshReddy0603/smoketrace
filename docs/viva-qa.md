@@ -35,7 +35,7 @@ NASA FIRMS VIIRS SNPP (375 m) for 2023-2025, so all historical years come from o
 **Q7. How do you clean the fires?**
 In this order:
 1. Confidence filter: VIIRS nominal or high; MODIS 30 or more.
-2. A spatial join that keeps only fires inside the four states.
+2. A spatial join that keeps only fires inside the study area: two states (Punjab, Haryana) and two union territories (Chandigarh, Delhi).
 3. Same-overpass dedupe: one detection per 375 m cell, keeping the highest FRP.
 4. A cropland test: at least half of the 375 m disc around the fire must be WorldCover class 40.
 
@@ -165,7 +165,7 @@ The expected value is about -0.001, and the pseudo p is 0.001, the smallest poss
 - The top district changed from Sangrur (4817 fires in 2023) to Tarn Taran (575 in 2025).
 
 **Q33. What do the distance rings show?**
-Most fire mass is 200-300 km from Delhi, in Punjab: 14288 fires in that ring in 2023 against 85 within 50 km. The far rings fell most, to 1368 in 2025.
+Most fire mass lies roughly 200-450 km north-west of Delhi, in Punjab; the farthest fires (Pathankot) are about 450 km away. In 2023, 14288 fires (46%) were in the 200-300 km ring and 13170 (42%) beyond 300 km, against 85 within 50 km. In 2025 the 200-300 km ring held 1368 (30%) and 2256 (49%) were beyond 300 km.
 
 **Q34. How did you interpolate the NCR stations?**
 - IDW with power 2, and ordinary kriging with spherical and exponential variograms.
@@ -314,7 +314,7 @@ Not overall. The 95% block-bootstrap interval for 24 h is -5.3% to 10.2%, which 
 **Q63. Why does CAMS do so badly?**
 - CAMS is a global model at about 0.4°, so it cannot resolve the city.
 - It uses its own fire emissions and transport.
-- At Delhi it reads about 60 µg/m³ low: bias -61.08, R² -0.326.
+- At Delhi it reads about 61 µg/m³ low: bias -61.08, R² -0.326.
 - Even after a linear bias correction (RMSE 68.48) it is worse than persistence, because it also misses the timing (hourly r with the station 0.52).
 - We even used the CAMS analysis rather than an archived forecast, which favours CAMS.
 
@@ -342,7 +342,9 @@ In log-ratio units, 0.04 is about a 4% change in the forecast. The dependence pl
 Three tiers.
 - A Python pipeline run offline. It writes static files into `web/public/data/` plus the saved models.
 - A FastAPI server on Render's free tier for the live layers and the live forecast.
-- A React + Vite web app on Vercel with MapLibre and deck.gl.
+- A React + Vite web app with MapLibre and deck.gl, hosted as a Render static site.
+
+Both parts are on Render: the API is a free web service and the front end is a static site.
 
 **Q67. Why static files?**
 Replay, Analysis, Forecast and Methods read only static files, so they work even when the free API is asleep (it can take about a minute to wake). Only the Live view and the live forecast card call the API. The demo cannot fail because of the server.
@@ -384,7 +386,7 @@ One point cannot represent all of Delhi, and it also sees local traffic and othe
 VIIRS passes over about twice a day. 94-99% of our kept fires are from the early-afternoon pass, around 12:30-14:30 IST. Fires lit after the pass, short fires, and fires under smoke or cloud are missed. So the counts are a lower bound, and FRP is a snapshot, not a daily total. If farmers burn later in the day to avoid the pass, the real drop since 2023 would be smaller than the satellite drop.
 
 **Q77. Is ERA5 at 0.5° too coarse?**
-It cannot resolve local flows such as valley winds, and the paths are two-dimensional, with no vertical mixing or deposition. But the transport over 200-300 km is large-scale flow, the 50 km buffer absorbs small errors, and the backward check agrees with the forward hits.
+It cannot resolve local flows such as valley winds, and the paths are two-dimensional, with no vertical mixing or deposition. But the transport over 200-450 km is large-scale flow, the 50 km buffer absorbs small errors, and the backward check agrees with the forward hits.
 
 **Q78. Is the drop in fires real or an artefact?**
 - Mostly real in terms of what the satellite sees. The same sensor and the same filters are used for 2023-2025, and the cropland step removes only 1-3% each year.

@@ -30,7 +30,7 @@ Fallback if the API is asleep: the panel shows "Live service offline" and the ot
 
 Clicks:
 1. Click **Replay**. Season dropdown (bottom bar) set to **2024**. To jump straight there, open `?mode=replay&season=2024&day=47` (day 0 is 1 Oct, so day 47 is 17 Nov).
-2. Drag the **Replay time** slider (or use the URL above) to 18 Nov 2024, 06:00 IST, where station PM2.5 reaches 984 ug/m3, the season maximum in the replay file (`web/public/data/replay/2024/series.json`, hour 1158).
+2. Drag the **Replay time** slider (or use the URL above) to 18 Nov 2024, 11:30 IST (06:00 UTC), where station PM2.5 reaches 984 ug/m3, the season maximum in the replay file (`web/public/data/replay/2024/series.json`, hour 1158, counted from 1 Oct 00:00 UTC; the slider shows IST).
 3. Layers on: "Fires, last 24 h", "Wind at 100 m", "Smoke paths". Tick "Back trajectory from Delhi" to show where the air came from.
 4. Press play at 24 h/s (Speed dropdown) for a few seconds, then pause.
 
@@ -42,7 +42,7 @@ Clicks:
 1. Stay in Replay. Tick the layer "Fire grid, 0.1° daily FRP" and untick "Smoke paths" so the grid reads cleanly.
 2. Click a cell to show the popup.
 
-Say: "Every fire here passed three filters: a confidence filter, de-duplication between overpasses, and a WorldCover cropland mask at 50% cropland. For VIIRS 2023 that takes 36,579 raw detections to 31,378 fires, and about 99% of the study-area fires that survive de-duplication are on cropland. Everything is stored in a DuckDB geodatabase with a GeoPackage export for QGIS." (Source: `docs/qa_report.md`, SNPP 2023 row.)
+Say: "Every fire here passed four filters: a confidence filter, a clip to the study states, de-duplication within each overpass, and a WorldCover cropland mask that keeps a fire only if at least half of the land within 375 m is cropland. For VIIRS 2023 that takes 36,579 raw detections to 31,378 fires, and about 99% of the study-area fires that survive de-duplication are on cropland. Everything is stored in a DuckDB geodatabase with a GeoPackage export for QGIS." (Source: `docs/qa_report.md`, SNPP 2023 row.)
 
 ## 4. Hotspot shift 2023 to 2025 (Ranga, 1:10)
 
@@ -52,7 +52,7 @@ Clicks:
 3. Scroll the right panel to "Global Moran's I" and "Mean centre and standard deviational ellipse".
 4. Last 15 s: in "Delhi-NCR PM2.5 surface" choose Season 2025, Target Peak day, Method Ordinary kriging, then tick "PM2.5 surface (IDW / kriging)". Point at the leave-one-out cross-validation table.
 
-Say: "Fires fall from 31,378 in 2023 to 4,605 in 2025, but they stay clustered: Moran's I is 0.84 in 2023 and 0.62 in 2025, both significant at p 0.001. The 1 SD ellipse grows from 11,165 to 16,828 km2, so the burning is thinner and more spread out. Measured from the 2023 mean centre, the 2024 centre sits 7.4 km away and the 2025 centre 3.6 km away, so the core burning area has barely moved. For the PM2.5 surface, 2025 season-mean cross-validation errors are RMSE 26.1 ug/m3 for IDW and 26.3 for kriging, so we report both rather than claim kriging wins."
+Say: "Fires fall from 31,378 in 2023 to 4,605 in 2025, but they stay clustered: Moran's I is 0.84 in 2023 and 0.62 in 2025, both significant at p 0.001. The 1 SD ellipse grows from 11,165 to 16,828 km2, so the burning is thinner and more spread out. Measured from the 2023 mean centre, the 2024 centre sits 7.4 km away and the 2025 centre 3.6 km away, so the core burning area has barely moved. For the PM2.5 surface, 2025 season-mean cross-validation errors are RMSE 26.1 ug/m3 for IDW and 26.2 for exponential kriging, so we report both rather than claim kriging wins."
 
 ## 5. Lag between fires and Delhi PM2.5 (Rohith, 0:35)
 
@@ -73,8 +73,8 @@ Say: "Trained on 2023 and 2024, tested on 2025. At 24 hours the model with fire 
 
 Clicks: click **Methods**; scroll the "Pipeline" list, "GIS operations", "Data sources and licences" and finish on "Limitations".
 
-Say: "Pipeline, operations and licences are all listed here. The limits to be honest about: one ground station, perfect-weather inputs in the test scores, and CAMS underestimating the station by about 60 ug/m3."
-Close with the repo and site URLs.
+Say: "Pipeline, operations and licences are all listed here. The limits to be honest about: one ground station, perfect-weather inputs in the test scores, and CAMS underestimating the station by about 61 ug/m3."
+Close with the repo and site URLs: https://github.com/SantoshReddy0603/smoketrace and LIVE_URL_TBD.
 
 ## Backup
 
